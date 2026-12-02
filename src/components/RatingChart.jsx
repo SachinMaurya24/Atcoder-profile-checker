@@ -109,7 +109,8 @@ export default function RatingChart({ history }) {
       pointBorderWidth: 1.5,
       pointRadius: history.length > 50 ? 2.75 : 4.5,
       pointHoverRadius: 6.5,
-      tension: 0.2,
+      tension: 0,
+      borderJoinStyle: 'miter',
       fill: true
     }
   ];
@@ -125,7 +126,8 @@ export default function RatingChart({ history }) {
       pointBorderColor: '#110f0d',
       pointRadius: history.length > 50 ? 2 : 3.5,
       pointHoverRadius: 5.5,
-      tension: 0.2,
+      tension: 0,
+      borderJoinStyle: 'miter',
       fill: false
     });
   }
