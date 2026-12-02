@@ -1,10 +1,9 @@
 import React, { useState, useMemo } from 'react';
-import { Flame, Calendar, ExternalLink, CheckCircle2, XCircle, Clock, Info, Check } from 'lucide-react';
+import { Flame, Calendar, ExternalLink, CheckCircle2, XCircle, Clock, Info } from 'lucide-react';
 
 export default function ActivityStreak({ streak }) {
   const { currentStreak = 0, maxStreak = 0, activityByDate = {}, dailySubmissions = {} } = streak || {};
 
-  // Build last 20 weeks (140 days) heatmap grid for a wider, comprehensive view
   const days = useMemo(() => {
     const list = [];
     const today = new Date();
@@ -28,7 +27,6 @@ export default function ActivityStreak({ streak }) {
     return list;
   }, [activityByDate]);
 
-  // Find the most recent active day as initial selection
   const latestActiveDay = useMemo(() => {
     for (let i = days.length - 1; i >= 0; i--) {
       if (days[i].count > 0) {
@@ -38,22 +36,19 @@ export default function ActivityStreak({ streak }) {
     return days[days.length - 1];
   }, [days]);
 
-  // Selected or hovered day state
   const [activeDay, setActiveDay] = useState(null);
-
-  // Use hovered/selected day or fall back to latest active day
   const displayedDay = activeDay || latestActiveDay;
   const submissionsForDay = (displayedDay && dailySubmissions[displayedDay.date]) || [];
 
   const getHeatmapColor = (count, isSelected) => {
-    let base = 'bg-slate-800/60 border-slate-700/50';
-    if (count > 0 && count <= 2) base = 'bg-emerald-900/70 border-emerald-700/70';
-    else if (count <= 5 && count > 2) base = 'bg-emerald-700/85 border-emerald-500/85';
-    else if (count <= 10 && count > 5) base = 'bg-emerald-500 border-emerald-400';
-    else if (count > 10) base = 'bg-emerald-400 border-emerald-300 shadow-sm shadow-emerald-400/50';
+    let base = 'bg-espresso-800 border-espresso-700/70';
+    if (count > 0 && count <= 2) base = 'bg-sage-900 border-sage-700/70';
+    else if (count <= 5 && count > 2) base = 'bg-sage-700 border-sage-500/80';
+    else if (count <= 10 && count > 5) base = 'bg-sage-500 border-sage-400';
+    else if (count > 10) base = 'bg-sage-300 border-sage-300';
 
     if (isSelected) {
-      return `${base} ring-2 ring-cyan-400 ring-offset-2 ring-offset-slate-900 scale-125 z-10`;
+      return `${base} ring-2 ring-terracotta-400 ring-offset-2 ring-offset-espresso-900 scale-125 z-10`;
     }
     return base;
   };
@@ -63,40 +58,40 @@ export default function ActivityStreak({ streak }) {
   const otherCount = submissionsForDay.length - acCount - waCount;
 
   return (
-    <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl backdrop-blur-sm w-full">
+    <div className="bg-espresso-900 border border-espresso-700/80 rounded-2xl p-6 shadow-md shadow-black/20 w-full">
       {/* Top Header: Title & Streaks */}
       <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
         <div>
           <div className="flex items-center gap-2">
-            <Calendar className="w-5 h-5 text-emerald-400" />
-            <h3 className="text-lg font-bold text-white tracking-wide">Consistency & Activity Heatmap</h3>
+            <Calendar className="w-5 h-5 text-sage-400" />
+            <h3 className="text-lg font-bold text-linen-100 tracking-wide">Consistency & Activity Heatmap</h3>
           </div>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-linen-400 mt-1">
             Hover over any day on the heatmap to view all problems and submissions made on that date
           </p>
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 bg-slate-800/80 border border-slate-700/80 px-3.5 py-1.5 rounded-xl">
-            <Flame className="w-4 h-4 text-orange-400" />
+          <div className="flex items-center gap-2 bg-espresso-850 border border-espresso-700/80 px-3.5 py-1.5 rounded-xl">
+            <Flame className="w-4 h-4 text-terracotta-400" />
             <div className="text-xs">
-              <span className="text-slate-400">Current Streak: </span>
-              <span className="text-white font-bold font-mono">{currentStreak} days</span>
+              <span className="text-linen-400">Current Streak: </span>
+              <span className="text-linen-100 font-bold font-mono">{currentStreak} days</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 bg-slate-800/80 border border-slate-700/80 px-3.5 py-1.5 rounded-xl">
-            <Flame className="w-4 h-4 text-rose-500" />
+          <div className="flex items-center gap-2 bg-espresso-850 border border-espresso-700/80 px-3.5 py-1.5 rounded-xl">
+            <Flame className="w-4 h-4 text-clay-400" />
             <div className="text-xs">
-              <span className="text-slate-400">Longest Streak: </span>
-              <span className="text-white font-bold font-mono">{maxStreak} days</span>
+              <span className="text-linen-400">Longest Streak: </span>
+              <span className="text-linen-100 font-bold font-mono">{maxStreak} days</span>
             </div>
           </div>
         </div>
       </div>
 
       {/* Heatmap Grid */}
-      <div className="bg-slate-950/60 border border-slate-800/80 rounded-xl p-4 mb-6">
+      <div className="bg-espresso-850 border border-espresso-700/70 rounded-xl p-4 mb-6">
         <div className="overflow-x-auto pb-1">
           <div className="grid grid-flow-col grid-rows-7 gap-1.5 w-max">
             {days.map(d => {
@@ -118,50 +113,50 @@ export default function ActivityStreak({ streak }) {
         </div>
 
         {/* Legend */}
-        <div className="flex flex-wrap items-center justify-between text-[11px] text-slate-400 mt-3 pt-3 border-t border-slate-800/80">
-          <div className="flex items-center gap-1.5 text-slate-500">
-            <Info className="w-3.5 h-3.5 text-cyan-400" />
+        <div className="flex flex-wrap items-center justify-between text-[11px] text-linen-400 mt-3 pt-3 border-t border-espresso-700/60">
+          <div className="flex items-center gap-1.5 text-linen-400">
+            <Info className="w-3.5 h-3.5 text-terracotta-400" />
             <span>Hover or tap any colored square to inspect submissions</span>
           </div>
 
           <div className="flex items-center gap-1.5">
-            <span className="text-slate-500">Less</span>
-            <div className="w-2.5 h-2.5 rounded-sm bg-slate-800 border border-slate-700"></div>
-            <div className="w-2.5 h-2.5 rounded-sm bg-emerald-900"></div>
-            <div className="w-2.5 h-2.5 rounded-sm bg-emerald-700"></div>
-            <div className="w-2.5 h-2.5 rounded-sm bg-emerald-500"></div>
-            <div className="w-2.5 h-2.5 rounded-sm bg-emerald-400"></div>
-            <span className="text-slate-500">More</span>
+            <span className="text-linen-500">Less</span>
+            <div className="w-2.5 h-2.5 rounded-sm bg-espresso-800 border border-espresso-700"></div>
+            <div className="w-2.5 h-2.5 rounded-sm bg-sage-900"></div>
+            <div className="w-2.5 h-2.5 rounded-sm bg-sage-700"></div>
+            <div className="w-2.5 h-2.5 rounded-sm bg-sage-500"></div>
+            <div className="w-2.5 h-2.5 rounded-sm bg-sage-300"></div>
+            <span className="text-linen-500">More</span>
           </div>
         </div>
       </div>
 
       {/* Day Submissions Inspection Panel */}
-      <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-800">
+      <div className="bg-espresso-850 border border-espresso-700/70 rounded-xl p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-espresso-700/70">
           <div className="flex items-center gap-2.5">
-            <div className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></div>
-            <h4 className="text-sm font-bold text-white font-mono">
+            <div className="w-2.5 h-2.5 rounded-full bg-terracotta-400"></div>
+            <h4 className="text-sm font-bold text-linen-100 font-mono">
               {displayedDay ? displayedDay.formattedDate : 'Select a Day'}
             </h4>
           </div>
 
           <div className="flex items-center gap-2 text-xs font-mono">
-            <span className="px-2.5 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700 font-bold">
+            <span className="px-2.5 py-0.5 rounded-md bg-espresso-800 text-linen-200 border border-espresso-700 font-bold">
               {submissionsForDay.length} {submissionsForDay.length === 1 ? 'Submission' : 'Submissions'}
             </span>
             {acCount > 0 && (
-              <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold">
+              <span className="px-2 py-0.5 rounded-md bg-sage-400/15 text-sage-300 border border-sage-400/30 font-bold">
                 {acCount} AC
               </span>
             )}
             {waCount > 0 && (
-              <span className="px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-400 border border-rose-500/30 font-bold">
+              <span className="px-2 py-0.5 rounded-md bg-clay-400/15 text-clay-300 border border-clay-400/30 font-bold">
                 {waCount} WA
               </span>
             )}
             {otherCount > 0 && (
-              <span className="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-400 border border-amber-500/30 font-bold">
+              <span className="px-2 py-0.5 rounded-md bg-honey-400/15 text-honey-300 border border-honey-400/30 font-bold">
                 {otherCount} Other
               </span>
             )}
@@ -174,15 +169,15 @@ export default function ActivityStreak({ streak }) {
               const isAC = sub.result === 'AC';
               const isWA = sub.result === 'WA';
               const verdictBg = isAC
-                ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                ? 'bg-sage-400/15 text-sage-300 border-sage-400/30'
                 : isWA
-                ? 'bg-rose-500/15 text-rose-400 border-rose-500/30'
-                : 'bg-amber-500/15 text-amber-400 border-amber-500/30';
+                ? 'bg-clay-400/15 text-clay-300 border-clay-400/30'
+                : 'bg-honey-400/15 text-honey-300 border-honey-400/30';
 
               return (
                 <div
                   key={sub.id}
-                  className="bg-slate-900/80 hover:bg-slate-900 border border-slate-800/90 rounded-lg p-3 flex flex-wrap items-center justify-between gap-3 transition-colors text-xs"
+                  className="bg-espresso-900 hover:bg-espresso-800/80 border border-espresso-700/70 rounded-lg p-3 flex flex-wrap items-center justify-between gap-3 transition-colors text-xs"
                 >
                   <div className="flex items-center gap-3">
                     <span
@@ -197,13 +192,13 @@ export default function ActivityStreak({ streak }) {
                         href={sub.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="font-medium text-white hover:text-cyan-400 transition-colors flex items-center gap-1.5"
+                        className="font-medium text-linen-100 hover:text-terracotta-400 transition-colors flex items-center gap-1.5"
                       >
                         <span>{sub.title || sub.problemId}</span>
-                        <ExternalLink className="w-3 h-3 text-slate-500" />
+                        <ExternalLink className="w-3 h-3 text-linen-500" />
                       </a>
-                      <div className="flex items-center gap-2 mt-0.5 text-[11px] text-slate-400 font-mono">
-                        <span className="text-cyan-400 uppercase font-bold">{sub.contestId}</span>
+                      <div className="flex items-center gap-2 mt-0.5 text-[11px] text-linen-400 font-mono">
+                        <span className="text-terracotta-400 uppercase font-bold">{sub.contestId}</span>
                         <span>•</span>
                         <span>{sub.language ? sub.language.split(' ')[0] : 'Code'}</span>
                         {sub.executionTime !== null && sub.executionTime !== undefined && (
@@ -221,19 +216,19 @@ export default function ActivityStreak({ streak }) {
                       <span
                         className="px-2 py-0.5 rounded text-[11px] font-bold"
                         style={{
-                          backgroundColor: `${sub.tierColor}20`,
+                          backgroundColor: `${sub.tierColor}1a`,
                           color: sub.tierColor,
-                          border: `1px solid ${sub.tierColor}50`
+                          border: `1px solid ${sub.tierColor}45`
                         }}
                       >
                         {sub.tierName} {sub.difficulty}
                       </span>
                     ) : (
-                      <span className="text-slate-500 text-[11px]">Unrated</span>
+                      <span className="text-linen-500 text-[11px]">Unrated</span>
                     )}
 
-                    <div className="flex items-center gap-1 text-slate-400 text-[11px]">
-                      <Clock className="w-3 h-3 text-slate-500" />
+                    <div className="flex items-center gap-1 text-linen-400 text-[11px]">
+                      <Clock className="w-3 h-3 text-linen-500" />
                       <span>{sub.time}</span>
                     </div>
 
@@ -241,7 +236,7 @@ export default function ActivityStreak({ streak }) {
                       href={sub.submissionUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="px-2 py-1 bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 text-slate-300 rounded text-[11px] transition-all"
+                      className="px-2 py-1 bg-espresso-800 hover:bg-terracotta-500 hover:text-espresso-950 text-linen-200 rounded text-[11px] transition-colors"
                     >
                       Code
                     </a>
@@ -251,7 +246,7 @@ export default function ActivityStreak({ streak }) {
             })}
           </div>
         ) : (
-          <div className="py-6 text-center text-slate-500 text-xs font-mono">
+          <div className="py-6 text-center text-linen-500 text-xs font-mono">
             No submissions recorded on this date.
           </div>
         )}

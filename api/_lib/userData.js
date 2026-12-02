@@ -36,30 +36,30 @@ export async function ensureMetadata() {
 // Helper to determine rating tier
 export function getRatingTier(rating) {
   if (rating === null || rating === undefined || rating < 0) {
-    return { name: 'Unrated', color: '#94a3b8', bg: '#f1f5f9', darkBg: '#334155', rank: 'Unrated', kyu: '-' };
+    return { name: 'Unrated', color: '#9c9288', bg: '#f4ede4', darkBg: '#3a322b', rank: 'Unrated', kyu: '-' };
   }
   if (rating < 400) {
-    return { name: 'Gray', color: '#808080', bg: '#f3f4f6', darkBg: '#374151', rank: 'Newbie', kyu: '8-Kyu' };
+    return { name: 'Gray', color: '#9c948c', bg: '#f4ede4', darkBg: '#3a322b', rank: 'Newbie', kyu: '8-Kyu' };
   }
   if (rating < 800) {
-    return { name: 'Brown', color: '#8b5a2b', bg: '#fef3c7', darkBg: '#78350f', rank: 'Pupil', kyu: '7-Kyu' };
+    return { name: 'Brown', color: '#b58059', bg: '#f5e8dc', darkBg: '#4c3626', rank: 'Pupil', kyu: '7-Kyu' };
   }
   if (rating < 1200) {
-    return { name: 'Green', color: '#22c55e', bg: '#dcfce7', darkBg: '#14532d', rank: 'Specialist', kyu: '6-Kyu' };
+    return { name: 'Green', color: '#7fb084', bg: '#e4efe5', darkBg: '#2a3a2e', rank: 'Specialist', kyu: '6-Kyu' };
   }
   if (rating < 1600) {
-    return { name: 'Cyan', color: '#06b6d4', bg: '#cffafe', darkBg: '#164e63', rank: 'Expert', kyu: '5-Kyu' };
+    return { name: 'Cyan', color: '#68a8ad', bg: '#e2eff0', darkBg: '#243a3d', rank: 'Expert', kyu: '5-Kyu' };
   }
   if (rating < 2000) {
-    return { name: 'Blue', color: '#3b82f6', bg: '#dbeafe', darkBg: '#1e3a8a', rank: 'Candidate Master', kyu: '4-Kyu' };
+    return { name: 'Blue', color: '#7599c8', bg: '#e4ecf5', darkBg: '#273447', rank: 'Candidate Master', kyu: '4-Kyu' };
   }
   if (rating < 2400) {
-    return { name: 'Yellow', color: '#eab308', bg: '#fef9c3', darkBg: '#713f12', rank: 'Master', kyu: '3-Kyu' };
+    return { name: 'Yellow', color: '#dfb867', bg: '#f8f0dc', darkBg: '#473c22', rank: 'Master', kyu: '3-Kyu' };
   }
   if (rating < 2800) {
-    return { name: 'Orange', color: '#f97316', bg: '#ffedd5', darkBg: '#7c2d12', rank: 'Grandmaster', kyu: '2-Kyu' };
+    return { name: 'Orange', color: '#df8b57', bg: '#f7e7dc', darkBg: '#4a2e1e', rank: 'Grandmaster', kyu: '2-Kyu' };
   }
-  return { name: 'Red', color: '#ef4444', bg: '#fee2e2', darkBg: '#7f1d1d', rank: 'Legendary Grandmaster', kyu: '1-Dan+' };
+  return { name: 'Red', color: '#d96b6b', bg: '#f7e2e2', darkBg: '#472525', rank: 'Legendary Grandmaster', kyu: '1-Dan+' };
 }
 
 // General difficulty categories: Easy, Medium, Hard, Expert

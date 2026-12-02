@@ -40,7 +40,6 @@ export default function App() {
       setUserData(data);
       setCurrentUser(cleanHandle);
 
-      // Keep URL search param in sync for easy sharing/bookmarking
       if (typeof window !== 'undefined' && window.history?.replaceState) {
         const url = new URL(window.location.href);
         url.searchParams.set('user', cleanHandle);
@@ -82,20 +81,20 @@ export default function App() {
     currentUser.toLowerCase() === defaultHandle.toLowerCase();
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col selection:bg-cyan-500 selection:text-slate-950">
+    <div className="min-h-screen bg-espresso-950 text-linen-100 flex flex-col selection:bg-terracotta-500/30 selection:text-linen-100">
       {/* Top Navbar */}
-      <header className="sticky top-0 z-50 bg-slate-950/80 backdrop-blur-md border-b border-slate-800">
+      <header className="sticky top-0 z-50 bg-espresso-950/90 backdrop-blur-md border-b border-espresso-700/70">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           {/* Logo */}
           <div className="flex items-center gap-3 shrink-0">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
-              <Compass className="w-5 h-5 text-slate-950" />
+            <div className="w-9 h-9 rounded-xl bg-terracotta-500/15 border border-terracotta-500/35 flex items-center justify-center">
+              <Compass className="w-5 h-5 text-terracotta-400" />
             </div>
             <div>
-              <span className="font-extrabold text-base tracking-tight text-white flex items-center gap-1.5">
-                AtCoder <span className="text-cyan-400">Visualizer</span>
+              <span className="font-extrabold text-base tracking-tight text-linen-100 flex items-center gap-1.5">
+                AtCoder <span className="text-terracotta-400">Visualizer</span>
               </span>
-              <span className="block text-[10px] text-slate-400 font-mono -mt-1">
+              <span className="block text-[10px] text-linen-400 font-mono -mt-1">
                 CF-Style Analytics & Problem Tracker
               </span>
             </div>
@@ -109,13 +108,13 @@ export default function App() {
                 placeholder={`Search handle (default: ${defaultHandle})...`}
                 value={usernameInput}
                 onChange={(e) => setUsernameInput(e.target.value)}
-                className="w-full bg-slate-900 border border-slate-700 hover:border-slate-600 focus:border-cyan-400 rounded-xl py-2 pl-10 pr-24 text-xs text-white placeholder-slate-400 focus:outline-none transition-all"
+                className="w-full bg-espresso-900 border border-espresso-700 hover:border-espresso-600 focus:border-terracotta-400 rounded-xl py-2 pl-10 pr-24 text-xs text-linen-100 placeholder-linen-400 focus:outline-none transition-colors"
               />
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5" />
+              <Search className="w-4 h-4 text-linen-400 absolute left-3.5 top-2.5" />
               <button
                 type="submit"
                 disabled={loading}
-                className="absolute right-1.5 top-1.5 px-3 py-1 bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold rounded-lg transition-all flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                className="absolute right-1.5 top-1.5 px-3 py-1 bg-terracotta-500 hover:bg-terracotta-400 text-espresso-950 text-xs font-bold rounded-lg transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-50"
               >
                 {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Search'}
               </button>
@@ -133,30 +132,30 @@ export default function App() {
                   fetchUserData(defaultHandle);
                 }
               }}
-              className={`px-3 py-1.5 rounded-xl border text-xs font-mono flex items-center gap-1.5 transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-xl border text-xs font-mono flex items-center gap-1.5 transition-colors cursor-pointer ${
                 isCurrentUserDefault
-                  ? 'bg-amber-500/10 border-amber-500/30 text-amber-300'
-                  : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700'
+                  ? 'bg-honey-400/12 border-honey-400/35 text-honey-300'
+                  : 'bg-espresso-900 border-espresso-700 text-linen-300 hover:text-linen-100 hover:border-espresso-600'
               }`}
               title={`Default ID: "${defaultHandle}". Click to load your default profile.`}
             >
               <Star
                 className={`w-3.5 h-3.5 ${
                   isCurrentUserDefault
-                    ? 'fill-amber-400 text-amber-400'
-                    : 'text-slate-500'
+                    ? 'fill-honey-400 text-honey-400'
+                    : 'text-linen-400'
                 }`}
               />
-              <span className="hidden sm:inline text-slate-400">Default:</span>
-              <span className="font-semibold text-slate-200">{defaultHandle}</span>
+              <span className="hidden sm:inline text-linen-400">Default:</span>
+              <span className="font-semibold text-linen-100">{defaultHandle}</span>
             </button>
 
             <button
               onClick={() => fetchUserData(currentUser)}
-              className="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-white transition-all cursor-pointer"
+              className="p-2 rounded-xl bg-espresso-900 hover:bg-espresso-800 border border-espresso-700 text-linen-300 hover:text-linen-100 transition-colors cursor-pointer"
               title="Refresh profile"
             >
-              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-cyan-400' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-terracotta-400' : ''}`} />
             </button>
           </div>
         </div>
@@ -167,24 +166,24 @@ export default function App() {
         {loading && (
           <div className="py-24 flex flex-col items-center justify-center gap-4">
             <div className="relative">
-              <div className="w-14 h-14 rounded-full border-4 border-slate-800 border-t-cyan-400 animate-spin"></div>
-              <Compass className="w-6 h-6 text-cyan-400 absolute inset-0 m-auto" />
+              <div className="w-14 h-14 rounded-full border-4 border-espresso-800 border-t-terracotta-400 animate-spin"></div>
+              <Compass className="w-6 h-6 text-terracotta-400 absolute inset-0 m-auto" />
             </div>
-            <p className="text-sm text-slate-400 font-mono animate-pulse">
+            <p className="text-sm text-linen-300 font-mono">
               Fetching official AtCoder & Kenkoooo analytics for {currentUser}...
             </p>
           </div>
         )}
 
         {error && !loading && (
-          <div className="bg-rose-950/40 border border-rose-800/60 rounded-2xl p-6 text-rose-300 flex items-start gap-4">
-            <AlertCircle className="w-6 h-6 text-rose-400 shrink-0 mt-0.5" />
+          <div className="bg-clay-900/50 border border-clay-500/40 rounded-2xl p-6 text-clay-300 flex items-start gap-4">
+            <AlertCircle className="w-6 h-6 text-clay-400 shrink-0 mt-0.5" />
             <div>
-              <h3 className="font-bold text-base text-rose-200 mb-1">User Lookup Error</h3>
-              <p className="text-xs text-rose-300/80">{error}</p>
+              <h3 className="font-bold text-base text-linen-100 mb-1">User Lookup Error</h3>
+              <p className="text-xs text-clay-300/90">{error}</p>
               <button
                 onClick={() => fetchUserData(defaultHandle)}
-                className="mt-3 px-3 py-1 bg-rose-900/60 hover:bg-rose-900 border border-rose-700 rounded-lg text-xs font-bold text-rose-100 transition-all cursor-pointer"
+                className="mt-3 px-3 py-1.5 bg-clay-900 hover:bg-clay-500/30 border border-clay-500/40 rounded-lg text-xs font-bold text-linen-100 transition-colors cursor-pointer"
               >
                 Load Default Profile ({defaultHandle})
               </button>
@@ -227,15 +226,15 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-900 bg-slate-950 py-6 text-center text-xs text-slate-500">
+      <footer className="border-t border-espresso-800 bg-espresso-950 py-6 text-center text-xs text-linen-400">
         <div className="mb-4">
           <LiveTrackerBadge variant="footer" />
         </div>
         <p>
-          Data provided by <a href="https://atcoder.jp" target="_blank" rel="noreferrer" className="text-slate-400 hover:text-cyan-400">AtCoder Official</a> &{' '}
-          <a href="https://kenkoooo.com/atcoder" target="_blank" rel="noreferrer" className="text-slate-400 hover:text-cyan-400">Kenkoooo AtCoder Problems API</a>.
+          Data provided by <a href="https://atcoder.jp" target="_blank" rel="noreferrer" className="text-linen-300 hover:text-terracotta-400 transition-colors">AtCoder Official</a> &{' '}
+          <a href="https://kenkoooo.com/atcoder" target="_blank" rel="noreferrer" className="text-linen-300 hover:text-terracotta-400 transition-colors">Kenkoooo AtCoder Problems API</a>.
         </p>
-        <p className="mt-1 text-[11px] text-slate-600">
+        <p className="mt-1 text-[11px] text-linen-500">
           Built with React, Tailwind CSS & Chart.js.
         </p>
       </footer>

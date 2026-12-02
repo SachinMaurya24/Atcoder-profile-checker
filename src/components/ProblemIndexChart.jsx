@@ -10,7 +10,7 @@ import {
   Legend
 } from 'chart.js';
 import { Bar, Doughnut } from 'react-chartjs-2';
-import { Hash, PieChart, CheckCircle2 } from 'lucide-react';
+import { Hash, PieChart } from 'lucide-react';
 
 ChartJS.register(
   CategoryScale,
@@ -28,11 +28,9 @@ export default function ProblemIndexChart({ problemStats }) {
     contestTypeCounts = {},
     totalACSubmissions = 0,
     totalWASubmissions = 0,
-    totalOtherSubmissions = 0,
     totalSubmissions = 0
   } = problemStats || {};
 
-  // Standard ABC/ARC indices
   const targetIndices = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'Ex', 'Other'];
   const indexData = targetIndices.map(idx => problemIndexCounts[idx] || 0);
 
@@ -43,15 +41,15 @@ export default function ProblemIndexChart({ problemStats }) {
         label: 'Problems Solved',
         data: indexData,
         backgroundColor: [
-          '#10b981', // A (Green)
-          '#06b6d4', // B (Cyan)
-          '#3b82f6', // C (Blue)
-          '#6366f1', // D (Indigo)
-          '#8b5cf6', // E (Purple)
-          '#ec4899', // F (Pink)
-          '#f43f5e', // G (Rose)
-          '#f59e0b', // Ex (Amber)
-          '#64748b'  // Other (Slate)
+          '#7fb084', // A (Sage)
+          '#68a8ad', // B (Seafoam)
+          '#7599c8', // C (Denim)
+          '#948bc2', // D (Dusty Indigo)
+          '#b497bd', // E (Plum)
+          '#d1899a', // F (Dusty Rose)
+          '#d96b6b', // G (Clay Coral)
+          '#dfb867', // Ex (Honey)
+          '#9c948c'  // Other (Warm Stone)
         ],
         borderRadius: 6,
         borderWidth: 0
@@ -65,10 +63,10 @@ export default function ProblemIndexChart({ problemStats }) {
     plugins: {
       legend: { display: false },
       tooltip: {
-        backgroundColor: '#0f172a',
-        titleColor: '#f8fafc',
-        bodyColor: '#cbd5e1',
-        borderColor: '#334155',
+        backgroundColor: '#1c1815',
+        titleColor: '#f4ede4',
+        bodyColor: '#dfd5c8',
+        borderColor: '#3a322b',
         borderWidth: 1,
         padding: 10
       }
@@ -77,21 +75,20 @@ export default function ProblemIndexChart({ problemStats }) {
       x: {
         grid: { display: false },
         ticks: {
-          color: '#94a3b8',
+          color: '#8e8074',
           font: { family: "'JetBrains Mono', monospace", size: 11, weight: 'bold' }
         }
       },
       y: {
-        grid: { color: 'rgba(51, 65, 85, 0.4)' },
+        grid: { color: 'rgba(76, 66, 57, 0.35)' },
         ticks: {
-          color: '#94a3b8',
+          color: '#8e8074',
           font: { family: "'JetBrains Mono', monospace", size: 10 }
         }
       }
     }
   };
 
-  // Contest Type doughnut
   const contestLabels = ['ABC Solved', 'ARC Solved', 'AGC Solved', 'Other Solved'];
   const contestValues = [
     contestTypeCounts.ABC || 0,
@@ -105,8 +102,8 @@ export default function ProblemIndexChart({ problemStats }) {
     datasets: [
       {
         data: contestValues,
-        backgroundColor: ['#06b6d4', '#f97316', '#ef4444', '#8b5cf6'],
-        borderColor: '#0f172a',
+        backgroundColor: ['#68a8ad', '#df8b57', '#d96b6b', '#b497bd'],
+        borderColor: '#211d19',
         borderWidth: 2,
         hoverOffset: 4
       }
@@ -120,15 +117,17 @@ export default function ProblemIndexChart({ problemStats }) {
       legend: {
         position: 'right',
         labels: {
-          color: '#cbd5e1',
+          color: '#dfd5c8',
           font: { family: "'JetBrains Mono', monospace", size: 11 },
           boxWidth: 12,
           padding: 12
         }
       },
       tooltip: {
-        backgroundColor: '#0f172a',
-        borderColor: '#334155',
+        backgroundColor: '#1c1815',
+        titleColor: '#f4ede4',
+        bodyColor: '#dfd5c8',
+        borderColor: '#3a322b',
         borderWidth: 1,
         padding: 10
       }
@@ -141,15 +140,15 @@ export default function ProblemIndexChart({ problemStats }) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       {/* Solved by Problem Level (A, B, C, D...) */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl backdrop-blur-sm">
+      <div className="bg-espresso-900 border border-espresso-700/80 rounded-2xl p-6 shadow-md shadow-black/20">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <Hash className="w-5 h-5 text-pink-400" />
-            <h3 className="text-lg font-bold text-white tracking-wide">Solved by Problem Index</h3>
+            <Hash className="w-5 h-5 text-terracotta-400" />
+            <h3 className="text-lg font-bold text-linen-100 tracking-wide">Solved by Problem Index</h3>
           </div>
-          <span className="text-xs text-slate-400 font-mono">Tasks A through Ex</span>
+          <span className="text-xs text-linen-400 font-mono">Tasks A through Ex</span>
         </div>
-        <p className="text-xs text-slate-400 mb-4">
+        <p className="text-xs text-linen-400 mb-4">
           Count of solved tasks categorized by contest problem position (e.g., A for introductory, F/G for advanced).
         </p>
         <div className="h-[220px] w-full">
@@ -158,14 +157,14 @@ export default function ProblemIndexChart({ problemStats }) {
       </div>
 
       {/* Contest Origin Distribution & AC Rate */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl backdrop-blur-sm flex flex-col justify-between">
+      <div className="bg-espresso-900 border border-espresso-700/80 rounded-2xl p-6 shadow-md shadow-black/20 flex flex-col justify-between">
         <div>
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <PieChart className="w-5 h-5 text-cyan-400" />
-              <h3 className="text-lg font-bold text-white tracking-wide">Contest Source & Accuracy</h3>
+              <PieChart className="w-5 h-5 text-terracotta-400" />
+              <h3 className="text-lg font-bold text-linen-100 tracking-wide">Contest Source & Accuracy</h3>
             </div>
-            <span className="text-xs font-mono font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded">
+            <span className="text-xs font-mono font-bold bg-sage-400/15 text-sage-300 border border-sage-400/30 px-2 py-0.5 rounded">
               {acRate}% AC Rate
             </span>
           </div>
@@ -176,18 +175,18 @@ export default function ProblemIndexChart({ problemStats }) {
         </div>
 
         {/* Verdict stats bar */}
-        <div className="grid grid-cols-3 gap-2 pt-3 border-t border-slate-800 text-center">
-          <div className="bg-slate-800/40 rounded-lg p-2">
-            <p className="text-[10px] text-emerald-400 font-bold uppercase">Accepted</p>
-            <p className="text-base font-bold font-mono text-white">{totalACSubmissions}</p>
+        <div className="grid grid-cols-3 gap-2 pt-3 border-t border-espresso-700/70 text-center">
+          <div className="bg-espresso-850 rounded-lg p-2">
+            <p className="text-[10px] text-sage-400 font-bold uppercase">Accepted</p>
+            <p className="text-base font-bold font-mono text-linen-100">{totalACSubmissions}</p>
           </div>
-          <div className="bg-slate-800/40 rounded-lg p-2">
-            <p className="text-[10px] text-rose-400 font-bold uppercase">Wrong Answer</p>
-            <p className="text-base font-bold font-mono text-white">{totalWASubmissions}</p>
+          <div className="bg-espresso-850 rounded-lg p-2">
+            <p className="text-[10px] text-clay-400 font-bold uppercase">Wrong Answer</p>
+            <p className="text-base font-bold font-mono text-linen-100">{totalWASubmissions}</p>
           </div>
-          <div className="bg-slate-800/40 rounded-lg p-2">
-            <p className="text-[10px] text-amber-400 font-bold uppercase">Total Subs</p>
-            <p className="text-base font-bold font-mono text-white">{totalSubmissions}</p>
+          <div className="bg-espresso-850 rounded-lg p-2">
+            <p className="text-[10px] text-honey-400 font-bold uppercase">Total Subs</p>
+            <p className="text-base font-bold font-mono text-linen-100">{totalSubmissions}</p>
           </div>
         </div>
       </div>

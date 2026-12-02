@@ -11,7 +11,7 @@ import {
   Filler
 } from 'chart.js';
 import { Line } from 'react-chartjs-2';
-import { TrendingUp, Award, Zap } from 'lucide-react';
+import { TrendingUp, Zap } from 'lucide-react';
 
 ChartJS.register(
   CategoryScale,
@@ -25,22 +25,22 @@ ChartJS.register(
 );
 
 export function getTierColor(rating) {
-  if (rating < 400) return '#808080';
-  if (rating < 800) return '#8b5a2b';
-  if (rating < 1200) return '#22c55e';
-  if (rating < 1600) return '#06b6d4';
-  if (rating < 2000) return '#3b82f6';
-  if (rating < 2400) return '#eab308';
-  if (rating < 2800) return '#f97316';
-  return '#ef4444';
+  if (rating < 400) return '#9c948c';
+  if (rating < 800) return '#b58059';
+  if (rating < 1200) return '#7fb084';
+  if (rating < 1600) return '#68a8ad';
+  if (rating < 2000) return '#7599c8';
+  if (rating < 2400) return '#dfb867';
+  if (rating < 2800) return '#df8b57';
+  return '#d96b6b';
 }
 
-export default function RatingChart({ history, currentRating, maxRating }) {
+export default function RatingChart({ history }) {
   const [showPerformance, setShowPerformance] = useState(false);
 
   if (!history || history.length === 0) {
     return (
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-slate-400">
+      <div className="bg-espresso-900 border border-espresso-700/80 rounded-2xl p-8 text-center text-linen-400">
         No rated contest history found for this user.
       </div>
     );
@@ -52,7 +52,7 @@ export default function RatingChart({ history, currentRating, maxRating }) {
 
   const pointColors = history.map(h => getTierColor(h.newRating));
 
-  // Background zones plugin
+  // Background zones plugin (warm, gentle bands)
   const backgroundTiersPlugin = {
     id: 'backgroundTiers',
     beforeDraw: (chart) => {
@@ -62,14 +62,14 @@ export default function RatingChart({ history, currentRating, maxRating }) {
       const yScale = scales.y;
 
       const tiers = [
-        { min: 0, max: 400, color: 'rgba(128, 128, 128, 0.08)' },
-        { min: 400, max: 800, color: 'rgba(139, 90, 43, 0.08)' },
-        { min: 800, max: 1200, color: 'rgba(34, 197, 94, 0.08)' },
-        { min: 1200, max: 1600, color: 'rgba(6, 182, 212, 0.08)' },
-        { min: 1600, max: 2000, color: 'rgba(59, 130, 246, 0.08)' },
-        { min: 2000, max: 2400, color: 'rgba(234, 179, 8, 0.08)' },
-        { min: 2400, max: 2800, color: 'rgba(249, 115, 22, 0.08)' },
-        { min: 2800, max: 4500, color: 'rgba(239, 68, 68, 0.08)' },
+        { min: 0, max: 400, color: 'rgba(156, 148, 140, 0.06)' },
+        { min: 400, max: 800, color: 'rgba(181, 128, 89, 0.07)' },
+        { min: 800, max: 1200, color: 'rgba(127, 176, 132, 0.07)' },
+        { min: 1200, max: 1600, color: 'rgba(104, 168, 173, 0.07)' },
+        { min: 1600, max: 2000, color: 'rgba(117, 153, 200, 0.07)' },
+        { min: 2000, max: 2400, color: 'rgba(223, 184, 103, 0.07)' },
+        { min: 2400, max: 2800, color: 'rgba(223, 139, 87, 0.07)' },
+        { min: 2800, max: 4500, color: 'rgba(217, 107, 107, 0.07)' },
       ];
 
       ctx.save();
@@ -77,7 +77,6 @@ export default function RatingChart({ history, currentRating, maxRating }) {
         const yTop = yScale.getPixelForValue(tier.max);
         const yBottom = yScale.getPixelForValue(tier.min);
 
-        // Clamp inside chartArea
         const actualTop = Math.max(top, Math.min(yTop, yBottom));
         const actualBottom = Math.min(bottom, Math.max(yTop, yBottom));
 
@@ -94,15 +93,15 @@ export default function RatingChart({ history, currentRating, maxRating }) {
     {
       label: 'Rating',
       data: ratingData,
-      borderColor: '#38bdf8',
-      backgroundColor: 'rgba(56, 189, 248, 0.1)',
+      borderColor: '#d98a5f',
+      backgroundColor: 'rgba(217, 138, 95, 0.1)',
       borderWidth: 2.5,
       pointBackgroundColor: pointColors,
-      pointBorderColor: '#0f172a',
+      pointBorderColor: '#181512',
       pointBorderWidth: 1.5,
       pointRadius: history.length > 50 ? 3 : 5,
       pointHoverRadius: 7,
-      tension: 0.15,
+      tension: 0.18,
       fill: false
     }
   ];
@@ -111,11 +110,11 @@ export default function RatingChart({ history, currentRating, maxRating }) {
     datasets.push({
       label: 'Performance',
       data: perfData,
-      borderColor: '#a855f7',
+      borderColor: '#b497bd',
       borderDash: [5, 5],
       borderWidth: 1.5,
-      pointBackgroundColor: '#a855f7',
-      pointBorderColor: '#0f172a',
+      pointBackgroundColor: '#b497bd',
+      pointBorderColor: '#181512',
       pointRadius: history.length > 50 ? 2 : 4,
       pointHoverRadius: 6,
       tension: 0.2,
@@ -140,10 +139,11 @@ export default function RatingChart({ history, currentRating, maxRating }) {
         display: false
       },
       tooltip: {
-        backgroundColor: '#0f172a',
-        titleColor: '#f8fafc',
-        bodyColor: '#cbd5e1',
-        borderColor: '#334155',
+        backgroundColor: '#1c1815',
+        titleColor: '#f4ede4',
+        bodyColor: '#dfd5c8',
+        footerColor: '#b8aba0',
+        borderColor: '#3a322b',
         borderWidth: 1,
         padding: 12,
         boxPadding: 6,
@@ -180,10 +180,10 @@ export default function RatingChart({ history, currentRating, maxRating }) {
     scales: {
       x: {
         grid: {
-          color: 'rgba(51, 65, 85, 0.4)'
+          color: 'rgba(76, 66, 57, 0.35)'
         },
         ticks: {
-          color: '#94a3b8',
+          color: '#8e8074',
           maxTicksLimit: 12,
           font: {
             family: "'JetBrains Mono', monospace",
@@ -193,10 +193,10 @@ export default function RatingChart({ history, currentRating, maxRating }) {
       },
       y: {
         grid: {
-          color: 'rgba(51, 65, 85, 0.4)'
+          color: 'rgba(76, 66, 57, 0.35)'
         },
         ticks: {
-          color: '#94a3b8',
+          color: '#8e8074',
           stepSize: 400,
           font: {
             family: "'JetBrains Mono', monospace",
@@ -207,15 +207,26 @@ export default function RatingChart({ history, currentRating, maxRating }) {
     }
   };
 
+  const tierLegend = [
+    { label: 'Gray <400', color: '#9c948c' },
+    { label: 'Brown 400+', color: '#b58059' },
+    { label: 'Green 800+', color: '#7fb084' },
+    { label: 'Cyan 1200+', color: '#68a8ad' },
+    { label: 'Blue 1600+', color: '#7599c8' },
+    { label: 'Yellow 2000+', color: '#dfb867' },
+    { label: 'Orange 2400+', color: '#df8b57' },
+    { label: 'Red 2800+', color: '#d96b6b' },
+  ];
+
   return (
-    <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl backdrop-blur-sm">
+    <div className="bg-espresso-900 border border-espresso-700/80 rounded-2xl p-6 shadow-md shadow-black/20">
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
           <div className="flex items-center gap-2">
-            <TrendingUp className="w-5 h-5 text-cyan-400" />
-            <h3 className="text-lg font-bold text-white tracking-wide">Rating History</h3>
+            <TrendingUp className="w-5 h-5 text-terracotta-400" />
+            <h3 className="text-lg font-bold text-linen-100 tracking-wide">Rating History</h3>
           </div>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-linen-400 mt-1">
             Track performance, rating changes, and rank progression across all official contests
           </p>
         </div>
@@ -223,10 +234,10 @@ export default function RatingChart({ history, currentRating, maxRating }) {
         <div className="flex items-center gap-3">
           <button
             onClick={() => setShowPerformance(!showPerformance)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 border ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 border cursor-pointer ${
               showPerformance
-                ? 'bg-purple-500/20 text-purple-300 border-purple-500/40 shadow-sm shadow-purple-500/20'
-                : 'bg-slate-800/80 text-slate-400 border-slate-700 hover:text-slate-200'
+                ? 'bg-plum-400/18 text-plum-400 border-plum-400/40'
+                : 'bg-espresso-800 text-linen-300 border-espresso-700 hover:text-linen-100 hover:border-espresso-600'
             }`}
           >
             <Zap className="w-3.5 h-3.5" />
@@ -237,14 +248,19 @@ export default function RatingChart({ history, currentRating, maxRating }) {
 
       {/* Tier Color Bar legend */}
       <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5 mb-4 text-[11px] font-mono font-medium text-center">
-        <div className="bg-gray-500/15 border border-gray-500/30 text-gray-300 rounded py-1">Gray &lt;400</div>
-        <div className="bg-amber-800/20 border border-amber-800/40 text-amber-500 rounded py-1">Brown 400+</div>
-        <div className="bg-green-500/15 border border-green-500/30 text-green-400 rounded py-1">Green 800+</div>
-        <div className="bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 rounded py-1">Cyan 1200+</div>
-        <div className="bg-blue-500/15 border border-blue-500/30 text-blue-400 rounded py-1">Blue 1600+</div>
-        <div className="bg-yellow-500/15 border border-yellow-500/30 text-yellow-400 rounded py-1">Yellow 2000+</div>
-        <div className="bg-orange-500/15 border border-orange-500/30 text-orange-400 rounded py-1">Orange 2400+</div>
-        <div className="bg-red-500/15 border border-red-500/30 text-red-400 rounded py-1">Red 2800+</div>
+        {tierLegend.map(t => (
+          <div
+            key={t.label}
+            className="rounded py-1 border"
+            style={{
+              backgroundColor: `${t.color}16`,
+              borderColor: `${t.color}38`,
+              color: t.color
+            }}
+          >
+            {t.label}
+          </div>
+        ))}
       </div>
 
       <div className="h-[340px] w-full">
