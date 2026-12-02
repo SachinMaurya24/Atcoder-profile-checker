@@ -41,14 +41,14 @@ export default function ActivityStreak({ streak }) {
   const submissionsForDay = (displayedDay && dailySubmissions[displayedDay.date]) || [];
 
   const getHeatmapColor = (count, isSelected) => {
-    let base = 'bg-espresso-800 border-espresso-700/70';
-    if (count > 0 && count <= 2) base = 'bg-sage-900 border-sage-700/70';
-    else if (count <= 5 && count > 2) base = 'bg-sage-700 border-sage-500/80';
-    else if (count <= 10 && count > 5) base = 'bg-sage-500 border-sage-400';
-    else if (count > 10) base = 'bg-sage-300 border-sage-300';
+    let base = 'bg-hearth-850 border-parchment-100/[0.06]';
+    if (count > 0 && count <= 2) base = 'bg-moss-900 border-moss-700/75';
+    else if (count <= 5 && count > 2) base = 'bg-moss-700 border-moss-500/80';
+    else if (count <= 10 && count > 5) base = 'bg-moss-500 border-moss-400/90';
+    else if (count > 10) base = 'bg-moss-300 border-moss-300';
 
     if (isSelected) {
-      return `${base} ring-2 ring-terracotta-400 ring-offset-2 ring-offset-espresso-900 scale-125 z-10`;
+      return `${base} ring-2 ring-amber-400 ring-offset-2 ring-offset-hearth-950 scale-125 z-10`;
     }
     return base;
   };
@@ -58,40 +58,46 @@ export default function ActivityStreak({ streak }) {
   const otherCount = submissionsForDay.length - acCount - waCount;
 
   return (
-    <div className="bg-espresso-900 border border-espresso-700/80 rounded-2xl p-6 shadow-md shadow-black/20 w-full">
+    <section className="cozy-card rounded-2xl p-6 w-full">
       {/* Top Header: Title & Streaks */}
       <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
         <div>
-          <div className="flex items-center gap-2">
-            <Calendar className="w-5 h-5 text-sage-400" />
-            <h3 className="text-lg font-bold text-linen-100 tracking-wide">Consistency & Activity Heatmap</h3>
+          <div className="flex items-center gap-2.5">
+            <Calendar className="w-4.5 h-4.5 text-moss-400" />
+            <h3 className="text-base font-bold text-parchment-50 tracking-tight">
+              Consistency &amp; Activity Heatmap
+            </h3>
           </div>
-          <p className="text-xs text-linen-400 mt-1">
-            Hover over any day on the heatmap to view all problems and submissions made on that date
+          <p className="text-xs text-parchment-400 mt-0.5">
+            Hover or click any day to inspect every problem and submission from that session
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 bg-espresso-850 border border-espresso-700/80 px-3.5 py-1.5 rounded-xl">
-            <Flame className="w-4 h-4 text-terracotta-400" />
+        <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 cozy-inset px-3.5 py-2 rounded-xl">
+            <Flame className="w-3.5 h-3.5 text-amber-400" />
             <div className="text-xs">
-              <span className="text-linen-400">Current Streak: </span>
-              <span className="text-linen-100 font-bold font-mono">{currentStreak} days</span>
+              <span className="text-parchment-400">Current: </span>
+              <span className="text-parchment-50 font-bold font-mono tabular-nums">
+                {currentStreak}d
+              </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 bg-espresso-850 border border-espresso-700/80 px-3.5 py-1.5 rounded-xl">
-            <Flame className="w-4 h-4 text-clay-400" />
+          <div className="flex items-center gap-2 cozy-inset px-3.5 py-2 rounded-xl">
+            <Flame className="w-3.5 h-3.5 text-cinnabar-400" />
             <div className="text-xs">
-              <span className="text-linen-400">Longest Streak: </span>
-              <span className="text-linen-100 font-bold font-mono">{maxStreak} days</span>
+              <span className="text-parchment-400">Longest: </span>
+              <span className="text-parchment-50 font-bold font-mono tabular-nums">
+                {maxStreak}d
+              </span>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Heatmap Grid */}
-      <div className="bg-espresso-850 border border-espresso-700/70 rounded-xl p-4 mb-6">
+      {/* Heatmap Grid Tray */}
+      <div className="cozy-inset rounded-xl p-4 sm:p-5 mb-5">
         <div className="overflow-x-auto pb-1">
           <div className="grid grid-flow-col grid-rows-7 gap-1.5 w-max">
             {days.map(d => {
@@ -102,7 +108,7 @@ export default function ActivityStreak({ streak }) {
                   onMouseEnter={() => setActiveDay(d)}
                   onClick={() => setActiveDay(d)}
                   title={`${d.formattedDate}: ${d.count} submission(s)`}
-                  className={`w-3.5 h-3.5 rounded-sm border transition-all cursor-pointer ${getHeatmapColor(
+                  className={`w-3.5 h-3.5 rounded-[3px] border transition-all cursor-pointer ${getHeatmapColor(
                     d.count,
                     isSelected
                   )}`}
@@ -113,50 +119,50 @@ export default function ActivityStreak({ streak }) {
         </div>
 
         {/* Legend */}
-        <div className="flex flex-wrap items-center justify-between text-[11px] text-linen-400 mt-3 pt-3 border-t border-espresso-700/60">
-          <div className="flex items-center gap-1.5 text-linen-400">
-            <Info className="w-3.5 h-3.5 text-terracotta-400" />
-            <span>Hover or tap any colored square to inspect submissions</span>
+        <div className="flex flex-wrap items-center justify-between text-[11px] text-parchment-400 mt-4 pt-3 border-t border-parchment-100/[0.06]">
+          <div className="flex items-center gap-1.5">
+            <Info className="w-3.5 h-3.5 text-amber-400/80" />
+            <span>Hover or tap any square to inspect daily submissions</span>
           </div>
 
           <div className="flex items-center gap-1.5">
-            <span className="text-linen-500">Less</span>
-            <div className="w-2.5 h-2.5 rounded-sm bg-espresso-800 border border-espresso-700"></div>
-            <div className="w-2.5 h-2.5 rounded-sm bg-sage-900"></div>
-            <div className="w-2.5 h-2.5 rounded-sm bg-sage-700"></div>
-            <div className="w-2.5 h-2.5 rounded-sm bg-sage-500"></div>
-            <div className="w-2.5 h-2.5 rounded-sm bg-sage-300"></div>
-            <span className="text-linen-500">More</span>
+            <span className="text-parchment-500 text-[10px]">Less</span>
+            <div className="w-2.5 h-2.5 rounded-[2px] bg-hearth-850 border border-parchment-100/[0.08]" />
+            <div className="w-2.5 h-2.5 rounded-[2px] bg-moss-900 border border-moss-700/60" />
+            <div className="w-2.5 h-2.5 rounded-[2px] bg-moss-700" />
+            <div className="w-2.5 h-2.5 rounded-[2px] bg-moss-500" />
+            <div className="w-2.5 h-2.5 rounded-[2px] bg-moss-300" />
+            <span className="text-parchment-500 text-[10px]">More</span>
           </div>
         </div>
       </div>
 
       {/* Day Submissions Inspection Panel */}
-      <div className="bg-espresso-850 border border-espresso-700/70 rounded-xl p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-espresso-700/70">
+      <div className="cozy-inset rounded-xl p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-parchment-100/[0.06]">
           <div className="flex items-center gap-2.5">
-            <div className="w-2.5 h-2.5 rounded-full bg-terracotta-400"></div>
-            <h4 className="text-sm font-bold text-linen-100 font-mono">
+            <span className="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(227,162,97,0.6)]" />
+            <h4 className="text-sm font-bold text-parchment-50 font-mono">
               {displayedDay ? displayedDay.formattedDate : 'Select a Day'}
             </h4>
           </div>
 
-          <div className="flex items-center gap-2 text-xs font-mono">
-            <span className="px-2.5 py-0.5 rounded-md bg-espresso-800 text-linen-200 border border-espresso-700 font-bold">
+          <div className="flex items-center gap-2 text-[11px] font-mono">
+            <span className="px-2.5 py-0.5 rounded-md bg-hearth-850 text-parchment-200 border border-parchment-100/[0.08] font-semibold">
               {submissionsForDay.length} {submissionsForDay.length === 1 ? 'Submission' : 'Submissions'}
             </span>
             {acCount > 0 && (
-              <span className="px-2 py-0.5 rounded-md bg-sage-400/15 text-sage-300 border border-sage-400/30 font-bold">
+              <span className="px-2 py-0.5 rounded-md bg-moss-400/12 text-moss-300 border border-moss-400/25 font-semibold">
                 {acCount} AC
               </span>
             )}
             {waCount > 0 && (
-              <span className="px-2 py-0.5 rounded-md bg-clay-400/15 text-clay-300 border border-clay-400/30 font-bold">
+              <span className="px-2 py-0.5 rounded-md bg-cinnabar-400/12 text-cinnabar-300 border border-cinnabar-400/25 font-semibold">
                 {waCount} WA
               </span>
             )}
             {otherCount > 0 && (
-              <span className="px-2 py-0.5 rounded-md bg-honey-400/15 text-honey-300 border border-honey-400/30 font-bold">
+              <span className="px-2 py-0.5 rounded-md bg-brass-400/12 text-brass-300 border border-brass-400/25 font-semibold">
                 {otherCount} Other
               </span>
             )}
@@ -169,19 +175,19 @@ export default function ActivityStreak({ streak }) {
               const isAC = sub.result === 'AC';
               const isWA = sub.result === 'WA';
               const verdictBg = isAC
-                ? 'bg-sage-400/15 text-sage-300 border-sage-400/30'
+                ? 'bg-moss-400/12 text-moss-300 border-moss-400/25'
                 : isWA
-                ? 'bg-clay-400/15 text-clay-300 border-clay-400/30'
-                : 'bg-honey-400/15 text-honey-300 border-honey-400/30';
+                ? 'bg-cinnabar-400/12 text-cinnabar-300 border-cinnabar-400/25'
+                : 'bg-brass-400/12 text-brass-300 border-brass-400/25';
 
               return (
                 <div
                   key={sub.id}
-                  className="bg-espresso-900 hover:bg-espresso-800/80 border border-espresso-700/70 rounded-lg p-3 flex flex-wrap items-center justify-between gap-3 transition-colors text-xs"
+                  className="cozy-tile rounded-lg p-3 flex flex-wrap items-center justify-between gap-3 text-xs"
                 >
                   <div className="flex items-center gap-3">
                     <span
-                      className={`px-2 py-0.5 rounded font-mono font-black text-[11px] border flex items-center gap-1 ${verdictBg}`}
+                      className={`px-2 py-0.5 rounded font-mono font-bold text-[11px] border flex items-center gap-1 ${verdictBg}`}
                     >
                       {isAC ? <CheckCircle2 className="w-3 h-3" /> : <XCircle className="w-3 h-3" />}
                       {sub.result}
@@ -192,18 +198,18 @@ export default function ActivityStreak({ streak }) {
                         href={sub.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="font-medium text-linen-100 hover:text-terracotta-400 transition-colors flex items-center gap-1.5"
+                        className="font-medium text-parchment-50 hover:text-amber-300 transition-colors flex items-center gap-1.5"
                       >
                         <span>{sub.title || sub.problemId}</span>
-                        <ExternalLink className="w-3 h-3 text-linen-500" />
+                        <ExternalLink className="w-3 h-3 text-parchment-500" />
                       </a>
-                      <div className="flex items-center gap-2 mt-0.5 text-[11px] text-linen-400 font-mono">
-                        <span className="text-terracotta-400 uppercase font-bold">{sub.contestId}</span>
-                        <span>•</span>
+                      <div className="flex items-center gap-2 mt-0.5 text-[11px] text-parchment-400 font-mono">
+                        <span className="text-amber-300 uppercase font-semibold">{sub.contestId}</span>
+                        <span>·</span>
                         <span>{sub.language ? sub.language.split(' ')[0] : 'Code'}</span>
                         {sub.executionTime !== null && sub.executionTime !== undefined && (
                           <>
-                            <span>•</span>
+                            <span>·</span>
                             <span>{sub.executionTime} ms</span>
                           </>
                         )}
@@ -214,21 +220,21 @@ export default function ActivityStreak({ streak }) {
                   <div className="flex items-center gap-3 ml-auto font-mono">
                     {sub.difficulty !== null && sub.difficulty !== undefined ? (
                       <span
-                        className="px-2 py-0.5 rounded text-[11px] font-bold"
+                        className="px-2 py-0.5 rounded text-[11px] font-semibold"
                         style={{
-                          backgroundColor: `${sub.tierColor}1a`,
+                          backgroundColor: `${sub.tierColor}16`,
                           color: sub.tierColor,
-                          border: `1px solid ${sub.tierColor}45`
+                          border: `1px solid ${sub.tierColor}3c`
                         }}
                       >
                         {sub.tierName} {sub.difficulty}
                       </span>
                     ) : (
-                      <span className="text-linen-500 text-[11px]">Unrated</span>
+                      <span className="text-parchment-500 text-[11px]">Unrated</span>
                     )}
 
-                    <div className="flex items-center gap-1 text-linen-400 text-[11px]">
-                      <Clock className="w-3 h-3 text-linen-500" />
+                    <div className="flex items-center gap-1 text-parchment-400 text-[11px]">
+                      <Clock className="w-3 h-3 text-parchment-500" />
                       <span>{sub.time}</span>
                     </div>
 
@@ -236,7 +242,7 @@ export default function ActivityStreak({ streak }) {
                       href={sub.submissionUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="px-2 py-1 bg-espresso-800 hover:bg-terracotta-500 hover:text-espresso-950 text-linen-200 rounded text-[11px] transition-colors"
+                      className="px-2.5 py-1 bg-hearth-850 hover:bg-amber-400 hover:text-hearth-950 border border-parchment-100/[0.08] hover:border-amber-400 text-parchment-200 rounded-md text-[11px] font-semibold transition-all"
                     >
                       Code
                     </a>
@@ -246,11 +252,11 @@ export default function ActivityStreak({ streak }) {
             })}
           </div>
         ) : (
-          <div className="py-6 text-center text-linen-500 text-xs font-mono">
+          <div className="py-7 text-center text-parchment-500 text-xs font-mono">
             No submissions recorded on this date.
           </div>
         )}
       </div>
-    </div>
+    </section>
   );
 }

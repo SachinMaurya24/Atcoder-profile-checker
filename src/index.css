@@ -1,57 +1,125 @@
+@import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap');
 @import "tailwindcss";
 
 @theme {
-  /* Warm Espresso & Walnut Surfaces */
-  --color-espresso-950: #181512;
-  --color-espresso-900: #211d19;
-  --color-espresso-850: #1c1815;
-  --color-espresso-800: #2b2520;
-  --color-espresso-700: #3a322b;
-  --color-espresso-600: #4c4239;
+  /* Deep Roasted Hearth & Smoked Cedar Surfaces */
+  --color-hearth-950: #110f0d;
+  --color-hearth-900: #181512;
+  --color-hearth-850: #1f1b17;
+  --color-hearth-800: #28231e;
+  --color-hearth-700: #362f28;
+  --color-hearth-600: #4a4037;
 
-  /* Warm Cream & Oat Typography */
-  --color-linen-100: #f4ede4;
-  --color-linen-200: #dfd5c8;
-  --color-linen-300: #b8aba0;
-  --color-linen-400: #8e8074;
-  --color-linen-500: #6b5f55;
+  /* Warm Parchment & Fine Paper Ink */
+  --color-parchment-50: #faf6f0;
+  --color-parchment-100: #f0e7dc;
+  --color-parchment-200: #d6c9b9;
+  --color-parchment-300: #a89989;
+  --color-parchment-400: #7d6f62;
+  --color-parchment-500: #594e45;
 
-  /* Cozy Accents */
-  --color-terracotta-300: #ebb18f;
-  --color-terracotta-400: #e2996f;
-  --color-terracotta-500: #d98a5f;
-  --color-terracotta-600: #c27349;
+  /* Primary Accent — Burnished Amber / Copper */
+  --color-amber-300: #f2c28b;
+  --color-amber-400: #e3a261;
+  --color-amber-500: #cc8442;
+  --color-amber-600: #a8662c;
 
-  --color-honey-300: #ecd095;
-  --color-honey-400: #dfb867;
-  --color-honey-500: #cca04d;
+  /* Highlight — Antique Brass */
+  --color-brass-300: #ebd494;
+  --color-brass-400: #d9b864;
+  --color-brass-500: #b99642;
 
-  --color-sage-300: #a8c7ad;
-  --color-sage-400: #84a98c;
-  --color-sage-500: #6b9173;
-  --color-sage-700: #46614c;
-  --color-sage-900: #2a3a2e;
+  /* Success / AC — Matcha Moss */
+  --color-moss-300: #a8caa2;
+  --color-moss-400: #7fa97a;
+  --color-moss-500: #5d8759;
+  --color-moss-700: #3a5638;
+  --color-moss-900: #213120;
 
-  --color-clay-300: #e39b9b;
-  --color-clay-400: #d47a7a;
-  --color-clay-500: #be6262;
-  --color-clay-900: #3d2424;
+  /* Alert / WA — Kiln Cinnabar */
+  --color-cinnabar-300: #e8a096;
+  --color-cinnabar-400: #d4766a;
+  --color-cinnabar-500: #b8584c;
+  --color-cinnabar-900: #381e1b;
 
-  --color-seafoam-400: #68a8ad;
-  --color-denim-400: #7599c8;
-  --color-plum-400: #b497bd;
+  /* Harmonized Data Accents */
+  --color-celadon-400: #65aba6;
+  --color-slate-400: #749cd0;
+  --color-wisteria-400: #a98fb8;
 }
 
 @layer base {
   body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-    background-color: #181512;
-    background-image: radial-gradient(circle at 50% 0%, rgba(217, 138, 95, 0.05), transparent 55%);
-    color: #f4ede4;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: #110f0d;
+    background-image:
+      radial-gradient(ellipse 80% 45% at 50% -10%, rgba(227, 162, 97, 0.085), transparent 65%),
+      radial-gradient(ellipse 55% 40% at 88% 92%, rgba(127, 169, 122, 0.045), transparent 60%),
+      radial-gradient(rgba(240, 231, 220, 0.028) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 28px 28px;
+    background-attachment: fixed;
+    color: #f0e7dc;
+    position: relative;
   }
+
+  /* Subtle warm paper grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+    opacity: 0.032;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
   code, pre, .font-mono {
     font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
   }
+}
+
+/* Editorial Display Font */
+.font-editorial {
+  font-family: 'Newsreader', Georgia, Cambria, serif;
+}
+
+/* Tactile Cozy Surface System */
+.cozy-card {
+  background: linear-gradient(180deg, rgba(31, 27, 23, 0.94) 0%, rgba(22, 19, 16, 0.98) 100%);
+  border: 1px solid rgba(240, 231, 220, 0.075);
+  box-shadow:
+    inset 0 1px 0 rgba(250, 246, 240, 0.055),
+    0 14px 36px -14px rgba(0, 0, 0, 0.6);
+}
+
+.cozy-inset {
+  background: linear-gradient(180deg, rgba(17, 15, 13, 0.85) 0%, rgba(21, 18, 15, 0.72) 100%);
+  border: 1px solid rgba(240, 231, 220, 0.055);
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.38),
+    0 1px 0 rgba(250, 246, 240, 0.025);
+}
+
+.cozy-tile {
+  background: linear-gradient(180deg, rgba(28, 24, 20, 0.78) 0%, rgba(21, 18, 15, 0.9) 100%);
+  border: 1px solid rgba(240, 231, 220, 0.065);
+  box-shadow: inset 0 1px 0 rgba(250, 246, 240, 0.045);
+  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+}
+
+.cozy-tile:hover {
+  border-color: rgba(227, 162, 97, 0.24);
+  background: linear-gradient(180deg, rgba(35, 30, 25, 0.88) 0%, rgba(25, 21, 18, 0.94) 100%);
+}
+
+.cozy-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(240, 231, 220, 0.1) 20%, rgba(240, 231, 220, 0.1) 80%, transparent 100%);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Custom warm scrollbars */
@@ -60,12 +128,13 @@
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #181512;
+  background: #110f0d;
 }
 ::-webkit-scrollbar-thumb {
-  background: #3a322b;
-  border-radius: 4px;
+  background: #362f28;
+  border-radius: 9999px;
+  border: 2px solid #110f0d;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #4c4239;
+  background: #4a4037;
 }
