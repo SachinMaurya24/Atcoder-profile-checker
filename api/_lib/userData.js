@@ -87,6 +87,42 @@ export function cleanLanguage(lang) {
   return lang.split(' ')[0] || 'Other';
 }
 
+const MAX_SUBMISSION_PAGES = 30; // Up to 15,000 submissions safely within serverless limits
+
+async function fetchAllSubmissions(username) {
+  const allSubmissions = [];
+  const seenIds = new Set();
+  let fromSecond = 0;
+
+  for (let page = 0; page < MAX_SUBMISSION_PAGES; page++) {
+    const res = await fetch(
+      `https://kenkoooo.com/atcoder/atcoder-api/v3/user/submissions?user=${encodeURIComponent(username)}&from_second=${fromSecond}`,
+      { headers: { 'User-Agent': 'atcoder-profile-checker' } }
+    );
+
+    if (!res.ok) break;
+    const batch = await res.json();
+    if (!Array.isArray(batch) || batch.length === 0) break;
+
+    let maxEpoch = fromSecond;
+    for (const sub of batch) {
+      if (!seenIds.has(sub.id)) {
+        seenIds.add(sub.id);
+        allSubmissions.push(sub);
+      }
+      if (typeof sub.epoch_second === 'number' && sub.epoch_second > maxEpoch) {
+        maxEpoch = sub.epoch_second;
+      }
+    }
+
+    // Kenkoooo returns at most 500 submissions per request
+    if (batch.length < 500) break;
+    fromSecond = maxEpoch + 1;
+  }
+
+  return allSubmissions;
+}
+
 export async function fetchUserData(username) {
   if (!username) {
     const err = new Error('Username required');
@@ -94,7 +130,7 @@ export async function fetchUserData(username) {
     throw err;
   }
 
-  const [_, historyRes, userInfoRes, submissionsRes] = await Promise.all([
+  const [_, historyRes, userInfoRes, submissions] = await Promise.all([
     ensureMetadata(),
     fetch(`https://atcoder.jp/users/${encodeURIComponent(username)}/history/json`, {
       headers: { 'User-Agent': 'atcoder-profile-checker' }
@@ -102,14 +138,11 @@ export async function fetchUserData(username) {
     fetch(`https://kenkoooo.com/atcoder/atcoder-api/v2/user_info?user=${encodeURIComponent(username)}`, {
       headers: { 'User-Agent': 'atcoder-profile-checker' }
     }),
-    fetch(`https://kenkoooo.com/atcoder/atcoder-api/v3/user/submissions?user=${encodeURIComponent(username)}&from_second=0`, {
-      headers: { 'User-Agent': 'atcoder-profile-checker' }
-    })
+    fetchAllSubmissions(username)
   ]);
 
   const history = historyRes.ok ? await historyRes.json() : [];
   const userInfo = userInfoRes.ok ? await userInfoRes.json() : null;
-  const submissions = submissionsRes.ok ? await submissionsRes.json() : [];
 
   if ((!submissions || submissions.length === 0) && (!history || history.length === 0) && (!userInfo || userInfo.accepted_count === 0)) {
     const err = new Error(`User "${username}" not found or has no activity on AtCoder.`);
@@ -364,6 +397,32 @@ export async function fetchUserData(username) {
     }
   }
 
+  // Determine all years from the user's earliest activity (submission or contest) to current year
+  const currentYear = new Date().getUTCFullYear();
+  let firstActivityYear = currentYear;
+
+  if (sortedDates.length > 0) {
+    const firstSubYear = parseInt(sortedDates[0].slice(0, 4), 10);
+    if (!Number.isNaN(firstSubYear) && firstSubYear < firstActivityYear) {
+      firstActivityYear = firstSubYear;
+    }
+  }
+  if (Array.isArray(history) && history.length > 0) {
+    for (const entry of history) {
+      if (entry.EndTime) {
+        const histYear = parseInt(entry.EndTime.slice(0, 4), 10);
+        if (!Number.isNaN(histYear) && histYear < firstActivityYear) {
+          firstActivityYear = histYear;
+        }
+      }
+    }
+  }
+
+  const availableYears = [];
+  for (let y = currentYear; y >= firstActivityYear; y--) {
+    availableYears.push(y);
+  }
+
   const payload = {
     user: {
       id: username,
@@ -406,6 +465,8 @@ export async function fetchUserData(username) {
     streak: {
       currentStreak,
       maxStreak,
+      firstActivityYear,
+      availableYears,
       activityByDate: submissionsByDay,
       dailySubmissions
     }

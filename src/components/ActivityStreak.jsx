@@ -1,46 +1,203 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Flame, Calendar, ExternalLink, CheckCircle2, XCircle, Clock, Info } from 'lucide-react';
 
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function formatUtcDate(date) {
+  return date.toISOString().split('T')[0];
+}
+
+function formatDisplayDate(dateStr) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const utcDate = new Date(Date.UTC(y, m - 1, d));
+  return utcDate.toLocaleDateString(undefined, {
+    weekday: 'short',
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC'
+  });
+}
+
 export default function ActivityStreak({ streak }) {
-  const { currentStreak = 0, maxStreak = 0, activityByDate = {}, dailySubmissions = {} } = streak || {};
+  const {
+    currentStreak = 0,
+    maxStreak = 0,
+    availableYears: serverYears,
+    activityByDate = {},
+    dailySubmissions = {}
+  } = streak || {};
 
-  const days = useMemo(() => {
-    const list = [];
-    const today = new Date();
-    for (let i = 139; i >= 0; i--) {
-      const d = new Date(today);
-      d.setDate(d.getDate() - i);
-      const dateStr = d.toISOString().split('T')[0];
-      const count = activityByDate[dateStr] || 0;
-      list.push({
-        date: dateStr,
-        count,
-        dayOfWeek: d.getDay(),
-        formattedDate: d.toLocaleDateString(undefined, {
-          weekday: 'short',
-          year: 'numeric',
-          month: 'short',
-          day: 'numeric'
-        })
-      });
+  // Build list of all years from first activity year up to current year
+  const availableYears = useMemo(() => {
+    if (Array.isArray(serverYears) && serverYears.length > 0) {
+      return serverYears;
     }
-    return list;
-  }, [activityByDate]);
-
-  const latestActiveDay = useMemo(() => {
-    for (let i = days.length - 1; i >= 0; i--) {
-      if (days[i].count > 0) {
-        return days[i];
+    const currentYear = new Date().getUTCFullYear();
+    let minYear = currentYear;
+    for (const dateStr of Object.keys(activityByDate)) {
+      const y = parseInt(dateStr.slice(0, 4), 10);
+      if (!Number.isNaN(y) && y < minYear) {
+        minYear = y;
       }
     }
-    return days[days.length - 1];
-  }, [days]);
+    const years = [];
+    for (let y = currentYear; y >= minYear; y--) {
+      years.push(y);
+    }
+    return years;
+  }, [serverYears, activityByDate]);
 
+  const [selectedView, setSelectedView] = useState('last-12m');
   const [activeDay, setActiveDay] = useState(null);
+
+  // Reset view & selected day when switching to a different user profile
+  useEffect(() => {
+    setSelectedView('last-12m');
+    setActiveDay(null);
+  }, [streak]);
+
+  const todayStr = useMemo(() => formatUtcDate(new Date()), []);
+
+  // Build aligned Sunday-to-Saturday week columns & month labels for the selected range
+  const { weeks, flatDays, monthLabels, periodStats } = useMemo(() => {
+    const now = new Date();
+    const todayUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+
+    let startDate;
+    let endDate;
+
+    if (selectedView === 'last-12m') {
+      endDate = todayUtc;
+      startDate = new Date(todayUtc);
+      startDate.setUTCDate(startDate.getUTCDate() - 364);
+    } else {
+      const yearNum = Number(selectedView);
+      startDate = new Date(Date.UTC(yearNum, 0, 1));
+      endDate = new Date(Date.UTC(yearNum, 11, 31));
+    }
+
+    const daysList = [];
+    const cursor = new Date(startDate);
+    let totalSubs = 0;
+    let activeDaysCount = 0;
+    let periodMaxStreak = 0;
+    let runningStreak = 0;
+
+    while (cursor <= endDate) {
+      const dateStr = formatUtcDate(cursor);
+      const isFuture = dateStr > todayStr;
+      const count = isFuture ? 0 : (activityByDate[dateStr] || 0);
+
+      if (!isFuture) {
+        totalSubs += count;
+        if (count > 0) {
+          activeDaysCount++;
+          runningStreak++;
+          if (runningStreak > periodMaxStreak) periodMaxStreak = runningStreak;
+        } else {
+          runningStreak = 0;
+        }
+      }
+
+      daysList.push({
+        date: dateStr,
+        count,
+        isFuture,
+        month: cursor.getUTCMonth(),
+        dayOfWeek: cursor.getUTCDay(),
+        formattedDate: formatDisplayDate(dateStr)
+      });
+
+      cursor.setUTCDate(cursor.getUTCDate() + 1);
+    }
+
+    // Pad leading empty slots so row 0 is always Sunday
+    const padded = [];
+    const leadingNulls = startDate.getUTCDay();
+    for (let i = 0; i < leadingNulls; i++) {
+      padded.push(null);
+    }
+    for (const d of daysList) {
+      padded.push(d);
+    }
+    while (padded.length % 7 !== 0) {
+      padded.push(null);
+    }
+
+    const weekCols = [];
+    for (let i = 0; i < padded.length; i += 7) {
+      weekCols.push(padded.slice(i, i + 7));
+    }
+
+    // Compute month header labels positioned on the first column where each month appears
+    const labels = [];
+    let lastLabeledMonth = -1;
+    let lastLabelCol = -10;
+
+    weekCols.forEach((col, colIdx) => {
+      const firstDay = col.find(d => d !== null);
+      if (!firstDay) return;
+
+      // Prefer the day in the column that is the 1st of a month, otherwise first valid day
+      const firstOfMonth = col.find(d => d !== null && d.date.endsWith('-01'));
+      const refDay = firstOfMonth || firstDay;
+
+      if (refDay.month !== lastLabeledMonth) {
+        // Avoid overlapping adjacent month labels at the very start
+        if (colIdx - lastLabelCol >= 2 || labels.length === 0) {
+          labels.push({ colIdx, label: MONTH_NAMES[refDay.month] });
+          lastLabeledMonth = refDay.month;
+          lastLabelCol = colIdx;
+        } else {
+          // Replace the crowded initial label if the new month starts immediately after
+          labels[labels.length - 1] = { colIdx, label: MONTH_NAMES[refDay.month] };
+          lastLabeledMonth = refDay.month;
+          lastLabelCol = colIdx;
+        }
+      }
+    });
+
+    return {
+      weeks: weekCols,
+      flatDays: daysList,
+      monthLabels: labels,
+      periodStats: {
+        totalSubs,
+        activeDaysCount,
+        periodMaxStreak
+      }
+    };
+  }, [selectedView, activityByDate, todayStr]);
+
+  const latestActiveDay = useMemo(() => {
+    for (let i = flatDays.length - 1; i >= 0; i--) {
+      if (!flatDays[i].isFuture && flatDays[i].count > 0) {
+        return flatDays[i];
+      }
+    }
+    // Fallback to latest non-future day in the selected range
+    for (let i = flatDays.length - 1; i >= 0; i--) {
+      if (!flatDays[i].isFuture) {
+        return flatDays[i];
+      }
+    }
+    return flatDays[flatDays.length - 1] || null;
+  }, [flatDays]);
+
+  const handleSelectView = (view) => {
+    setSelectedView(view);
+    setActiveDay(null);
+  };
+
   const displayedDay = activeDay || latestActiveDay;
   const submissionsForDay = (displayedDay && dailySubmissions[displayedDay.date]) || [];
 
-  const getHeatmapColor = (count, isSelected) => {
+  const getHeatmapColor = (day, isSelected) => {
+    if (day.isFuture) {
+      return 'bg-hearth-900/40 border-parchment-100/[0.03] opacity-40 cursor-default';
+    }
+    const { count } = day;
     let base = 'bg-hearth-850 border-parchment-100/[0.06]';
     if (count > 0 && count <= 2) base = 'bg-moss-900 border-moss-700/75';
     else if (count <= 5 && count > 2) base = 'bg-moss-700 border-moss-500/80';
@@ -57,9 +214,11 @@ export default function ActivityStreak({ streak }) {
   const waCount = submissionsForDay.filter(s => s.result === 'WA').length;
   const otherCount = submissionsForDay.length - acCount - waCount;
 
+  const periodLabel = selectedView === 'last-12m' ? 'in the last 12 months' : `in ${selectedView}`;
+
   return (
     <section className="cozy-card rounded-2xl p-6 w-full">
-      {/* Top Header: Title & Streaks */}
+      {/* Top Header: Title & Overall Streaks */}
       <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
         <div>
           <div className="flex items-center gap-2.5">
@@ -69,7 +228,7 @@ export default function ActivityStreak({ streak }) {
             </h3>
           </div>
           <p className="text-xs text-parchment-400 mt-0.5">
-            Hover or click any day to inspect every problem and submission from that session
+            Browse every year since the account started and hover or click any day to inspect submissions
           </p>
         </div>
 
@@ -96,25 +255,123 @@ export default function ActivityStreak({ streak }) {
         </div>
       </div>
 
+      {/* Year Selector & Period Summary Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div className="flex flex-wrap items-center gap-1 cozy-inset p-1 rounded-xl text-[11px] font-mono">
+          <button
+            type="button"
+            onClick={() => handleSelectView('last-12m')}
+            className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+              selectedView === 'last-12m'
+                ? 'bg-gradient-to-b from-amber-400 to-amber-500 text-hearth-950 font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]'
+                : 'text-parchment-400 hover:text-parchment-100'
+            }`}
+          >
+            Last 12M
+          </button>
+          {availableYears.map(year => {
+            const isSelected = String(selectedView) === String(year);
+            return (
+              <button
+                key={year}
+                type="button"
+                onClick={() => handleSelectView(String(year))}
+                className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                  isSelected
+                    ? 'bg-gradient-to-b from-amber-400 to-amber-500 text-hearth-950 font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]'
+                    : 'text-parchment-400 hover:text-parchment-100'
+                }`}
+              >
+                {year}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-parchment-300">
+          <span>
+            <strong className="text-parchment-50">{periodStats.totalSubs}</strong>{' '}
+            {periodStats.totalSubs === 1 ? 'submission' : 'submissions'} {periodLabel}
+          </span>
+          <span className="text-parchment-600">·</span>
+          <span>
+            <strong className="text-moss-300">{periodStats.activeDaysCount}</strong> active{' '}
+            {periodStats.activeDaysCount === 1 ? 'day' : 'days'}
+          </span>
+          {selectedView !== 'last-12m' && (
+            <>
+              <span className="text-parchment-600">·</span>
+              <span>
+                <strong className="text-amber-300">{periodStats.periodMaxStreak}d</strong> best streak
+              </span>
+            </>
+          )}
+        </div>
+      </div>
+
       {/* Heatmap Grid Tray */}
       <div className="cozy-inset rounded-xl p-4 sm:p-5 mb-5">
         <div className="overflow-x-auto pb-1">
-          <div className="grid grid-flow-col grid-rows-7 gap-1.5 w-max">
-            {days.map(d => {
-              const isSelected = displayedDay && displayedDay.date === d.date;
-              return (
-                <div
-                  key={d.date}
-                  onMouseEnter={() => setActiveDay(d)}
-                  onClick={() => setActiveDay(d)}
-                  title={`${d.formattedDate}: ${d.count} submission(s)`}
-                  className={`w-3.5 h-3.5 rounded-[3px] border transition-all cursor-pointer ${getHeatmapColor(
-                    d.count,
-                    isSelected
-                  )}`}
-                />
-              );
-            })}
+          <div className="inline-flex flex-col gap-1.5 w-max">
+            {/* Month Labels Row */}
+            <div className="flex items-center pl-8">
+              <div className="relative h-4" style={{ width: `${weeks.length * 18 - 4}px` }}>
+                {monthLabels.map(({ colIdx, label }) => (
+                  <span
+                    key={`${colIdx}-${label}`}
+                    className="absolute top-0 text-[10px] font-mono text-parchment-400 select-none"
+                    style={{ left: `${colIdx * 18}px` }}
+                  >
+                    {label}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Weekday Labels + Grid Columns */}
+            <div className="flex items-start gap-2">
+              <div className="grid grid-rows-7 gap-1 text-[10px] font-mono text-parchment-500 select-none w-6 shrink-0">
+                <span className="h-3.5 leading-[14px]" />
+                <span className="h-3.5 leading-[14px]">Mon</span>
+                <span className="h-3.5 leading-[14px]" />
+                <span className="h-3.5 leading-[14px]">Wed</span>
+                <span className="h-3.5 leading-[14px]" />
+                <span className="h-3.5 leading-[14px]">Fri</span>
+                <span className="h-3.5 leading-[14px]" />
+              </div>
+
+              <div className="flex gap-1">
+                {weeks.map((week, wIdx) => (
+                  <div key={wIdx} className="grid grid-rows-7 gap-1">
+                    {week.map((day, dIdx) => {
+                      if (!day) {
+                        return <div key={`empty-${wIdx}-${dIdx}`} className="w-3.5 h-3.5" />;
+                      }
+                      const isSelected = !day.isFuture && displayedDay && displayedDay.date === day.date;
+                      return (
+                        <div
+                          key={day.date}
+                          onMouseEnter={() => {
+                            if (!day.isFuture) setActiveDay(day);
+                          }}
+                          onClick={() => {
+                            if (!day.isFuture) setActiveDay(day);
+                          }}
+                          title={
+                            day.isFuture
+                              ? day.formattedDate
+                              : `${day.formattedDate}: ${day.count} submission(s)`
+                          }
+                          className={`w-3.5 h-3.5 rounded-[3px] border transition-all ${
+                            day.isFuture ? '' : 'cursor-pointer'
+                          } ${getHeatmapColor(day, isSelected)}`}
+                        />
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
 
